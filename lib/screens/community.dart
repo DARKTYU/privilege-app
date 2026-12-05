@@ -840,6 +840,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: kCard2,
+      foregroundColor: kCream,
       foregroundImage: storageImage(url),
       child: Text(initial),
     );
@@ -1194,6 +1195,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                     ListTile(
                       leading: CircleAvatar(
                         backgroundColor: kCard2,
+                        foregroundColor: kCream,
                         foregroundImage: storageImage(person.avatarUrl),
                         child: Text(person.username.isEmpty
                             ? '?'
@@ -1304,6 +1306,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                                   contentPadding: EdgeInsets.zero,
                                   leading: CircleAvatar(
                                       backgroundColor: kCard2,
+                                      foregroundColor: kCream,
                                       child: Text(
                                           name.characters.first.toUpperCase())),
                                   title: Text(name),
@@ -1319,6 +1322,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                                               CircleAvatar(
                                                 radius: 8,
                                                 backgroundColor: kCard2,
+                                                foregroundColor: kCream,
                                                 foregroundImage: storageImage(
                                                     comment
                                                         .postAuthorAvatarUrl),
@@ -1486,6 +1490,7 @@ class _PublicProfileSheetState extends State<_PublicProfileSheet> {
                 CircleAvatar(
                   radius: 38,
                   backgroundColor: kCard2,
+                  foregroundColor: kCream,
                   foregroundImage: storageImage(profile.avatarUrl),
                   child: Text(name.characters.first.toUpperCase(),
                       style: const TextStyle(fontSize: 24)),

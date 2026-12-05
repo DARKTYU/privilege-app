@@ -269,6 +269,7 @@ class _AlertsPageState extends State<AlertsPage> {
                                 isLabelVisible: !item.isRead,
                                 child: CircleAvatar(
                                   backgroundColor: kCard2,
+                                  foregroundColor: kCream,
                                   foregroundImage: storageImage(item.avatarUrl),
                                   child: Text(
                                       (item.fullName?.trim().isNotEmpty == true

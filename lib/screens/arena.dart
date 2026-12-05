@@ -760,6 +760,7 @@ class _ArenaScreenState extends State<ArenaScreen> {
               leading: CircleAvatar(
                 radius: 16,
                 backgroundColor: row.isMe ? kGold : kCard2,
+                foregroundColor: row.isMe ? null : kCream,
                 child: Text(row.rank?.toString() ?? '-'),
               ),
               title: row.fullName?.isNotEmpty == true
@@ -840,6 +841,7 @@ class _ArenaScreenState extends State<ArenaScreen> {
                 dense: true,
                 leading: CircleAvatar(
                   backgroundColor: row.isMe ? kGold : kCard2,
+                  foregroundColor: row.isMe ? null : kCream,
                   child: Text(row.place.toString()),
                 ),
                 title: row.fullName?.isNotEmpty == true
