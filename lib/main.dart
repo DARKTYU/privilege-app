@@ -176,6 +176,11 @@ class _IntroScreenState extends State<_IntroScreen>
   Widget _logo(double t) {
     final fade = _window(t, 0.05, 0.5, Curves.easeOutCubic);
     final sweep = _window(t, 0.42, 0.82, Curves.easeInOut);
+    // A white shine washes out dark lettering, so the light look uses a
+    // much softer one.
+    final shine = themeSettings.brightness == Brightness.light
+        ? const Color(0x24FFFFFF)
+        : const Color(0x73FFFFFF);
     return Opacity(
       opacity: fade,
       child: Transform.scale(
@@ -185,10 +190,10 @@ class _IntroScreenState extends State<_IntroScreen>
           shaderCallback: (rect) => LinearGradient(
             begin: Alignment(-2 + 4 * sweep, -0.4),
             end: Alignment(-1 + 4 * sweep, 0.4),
-            colors: const [
-              Color(0x00FFFFFF),
-              Color(0x73FFFFFF),
-              Color(0x00FFFFFF),
+            colors: [
+              const Color(0x00FFFFFF),
+              shine,
+              const Color(0x00FFFFFF),
             ],
           ).createShader(rect),
           child: const PrivilegeLogo(width: 190),
@@ -239,8 +244,9 @@ class _IntroScreenState extends State<_IntroScreen>
           animation: _controller,
           builder: (context, _) {
             final t = _controller.value;
+            final light = themeSettings.brightness == Brightness.light;
             return Stack(fit: StackFit.expand, children: [
-              CustomPaint(painter: _EmberPainter(t, kGold, kMaroon)),
+              CustomPaint(painter: _EmberPainter(t, kGold, kMaroon, light)),
               Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Stack(
@@ -252,7 +258,8 @@ class _IntroScreenState extends State<_IntroScreen>
                         right: -70,
                         top: -70,
                         bottom: -70,
-                        child: CustomPaint(painter: _GlowPainter(t, kMaroon, kGold)),
+                        child: CustomPaint(
+                            painter: _GlowPainter(t, kMaroon, kGold, light)),
                       ),
                       _logo(t),
                     ],
@@ -279,9 +286,10 @@ class _IntroScreenState extends State<_IntroScreen>
 
 /// Soft glow behind the logo plus one thin ring that expands and fades.
 class _GlowPainter extends CustomPainter {
-  const _GlowPainter(this.t, this.primary, this.accent);
+  const _GlowPainter(this.t, this.primary, this.accent, this.light);
   final double t;
   final Color primary, accent;
+  final bool light;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -293,12 +301,12 @@ class _GlowPainter extends CustomPainter {
     canvas.drawOval(
         glow,
         Paint()
-          ..color = primary.withAlpha((70 * grow).round())
+          ..color = primary.withAlpha(((light ? 26 : 70) * grow).round())
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 36));
     canvas.drawOval(
         glow.deflate(size.shortestSide * 0.1),
         Paint()
-          ..color = accent.withAlpha((30 * grow).round())
+          ..color = accent.withAlpha(((light ? 10 : 30) * grow).round())
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 44));
     final ringT = Curves.easeOut.transform((t / 0.75).clamp(0.0, 1.0));
     final ring = Rect.fromCenter(
@@ -311,19 +319,23 @@ class _GlowPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
           ..color = accent
-              .withAlpha((130 * (1 - ringT)).round().clamp(0, 255)));
+              .withAlpha(((light ? 60 : 130) * (1 - ringT)).round().clamp(0, 255)));
   }
 
   @override
   bool shouldRepaint(_GlowPainter old) =>
-      old.t != t || old.primary != primary || old.accent != accent;
+      old.t != t ||
+      old.primary != primary ||
+      old.accent != accent ||
+      old.light != light;
 }
 
 /// A few small embers that float up from behind the logo and fade out.
 class _EmberPainter extends CustomPainter {
-  const _EmberPainter(this.t, this.accent, this.primary);
+  const _EmberPainter(this.t, this.accent, this.primary, this.light);
   final double t;
   final Color accent, primary;
+  final bool light;
 
   static const _xs = [
     -0.9, -0.55, -0.3, -0.1, 0.12, 0.3, 0.52, 0.8, -0.7, 0.0, 0.65, -0.2
@@ -340,7 +352,8 @@ class _EmberPainter extends CustomPainter {
       if (local <= 0 || local >= 1) continue;
       final x = cx + _xs[i] * spread + math.sin(local * math.pi * 2 + i) * 8;
       final y = cy + 50 - local * 170;
-      final alpha = (math.sin(local * math.pi) * 200).round().clamp(0, 255);
+      final alpha =
+          (math.sin(local * math.pi) * (light ? 120 : 200)).round().clamp(0, 255);
       final color = i.isEven
           ? accent
           : (Color.lerp(primary, Colors.white, 0.25) ?? primary);
@@ -355,7 +368,10 @@ class _EmberPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_EmberPainter old) =>
-      old.t != t || old.accent != accent || old.primary != primary;
+      old.t != t ||
+      old.accent != accent ||
+      old.primary != primary ||
+      old.light != light;
 }
 
 class PrivilegeApp extends StatefulWidget {
@@ -372,12 +388,29 @@ class _PrivilegeAppState extends State<PrivilegeApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    themeSettings.addListener(_refreshEverything);
   }
 
   @override
   void dispose() {
+    themeSettings.removeListener(_refreshEverything);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  // Many screens read the theme colors straight from kBg, kGold and friends.
+  // After a theme or light/dark change, rebuild every widget once so none of
+  // them keeps the old colors until the app is restarted.
+  void _refreshEverything() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      void rebuild(Element element) {
+        element.markNeedsBuild();
+        element.visitChildren(rebuild);
+      }
+
+      (context as Element).visitChildren(rebuild);
+    });
   }
 
   // The phone switched between light and dark: follow it in "System" mode.
