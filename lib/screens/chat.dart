@@ -58,7 +58,7 @@ class _CoachAvatar extends StatelessWidget {
             border: Border.all(color: kMaroon),
           ),
           child: Image.asset(
-            'assets/images/logo.png',
+            PrivilegeLogo.currentAsset,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
             excludeFromSemantics: true,
@@ -663,7 +663,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         borderRadius: BorderRadius.circular(16),
         border: message.bot ? Border.all(color: kMaroon) : null,
       ),
-      child: message.retry != null
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: message.bot ? kCream : kOnMaroon),
+        child: message.retry != null
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -703,6 +705,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                               : TextDirection.ltr),
               ],
             ),
+      ),
     );
     return Align(
       alignment: message.bot ? Alignment.centerLeft : Alignment.centerRight,

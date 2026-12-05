@@ -32,6 +32,8 @@ Future<void> main() async {
     publishableKey: SupabaseConfig.publishableKey,
   );
   await themeSettings.restore();
+  themeSettings.syncPlatformBrightness(
+      WidgetsBinding.instance.platformDispatcher.platformBrightness);
   await languageSettings.restore();
   appState
       .restoreSession(); // checks the saved login (if any) before choosing the first screen
@@ -135,7 +137,6 @@ class _IntroScreen extends StatefulWidget {
 
 class _IntroScreenState extends State<_IntroScreen>
     with SingleTickerProviderStateMixin {
-  static const _bg = Color(0xFF0B0D12);
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: _introMilliseconds),
@@ -217,7 +218,7 @@ class _IntroScreenState extends State<_IntroScreen>
                 child: Text(
                   words[i],
                   style: TextStyle(
-                    color: const Color(0xFFF3F5F8),
+                    color: kCream,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     // Letter spacing would break Arabic letter joining.
@@ -233,13 +234,13 @@ class _IntroScreenState extends State<_IntroScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: _bg,
+        backgroundColor: kBg,
         body: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
             final t = _controller.value;
             return Stack(fit: StackFit.expand, children: [
-              CustomPaint(painter: _EmberPainter(t)),
+              CustomPaint(painter: _EmberPainter(t, kGold, kMaroon)),
               Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Stack(
@@ -251,7 +252,7 @@ class _IntroScreenState extends State<_IntroScreen>
                         right: -70,
                         top: -70,
                         bottom: -70,
-                        child: CustomPaint(painter: _GlowPainter(t)),
+                        child: CustomPaint(painter: _GlowPainter(t, kMaroon, kGold)),
                       ),
                       _logo(t),
                     ],
@@ -260,12 +261,12 @@ class _IntroScreenState extends State<_IntroScreen>
                   _tagline(t),
                   SizedBox(height: widget.showProgress ? 24 : 0),
                   if (widget.showProgress)
-                    const SizedBox(
+                    SizedBox(
                       width: 96,
                       child: LinearProgressIndicator(
                         minHeight: 2,
-                        backgroundColor: Color(0xFF30394A),
-                        color: Color(0xFFF5B942),
+                        backgroundColor: kLine,
+                        color: kGold,
                       ),
                     ),
                 ]),
@@ -278,8 +279,9 @@ class _IntroScreenState extends State<_IntroScreen>
 
 /// Soft glow behind the logo plus one thin ring that expands and fades.
 class _GlowPainter extends CustomPainter {
-  const _GlowPainter(this.t);
+  const _GlowPainter(this.t, this.primary, this.accent);
   final double t;
+  final Color primary, accent;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -291,12 +293,12 @@ class _GlowPainter extends CustomPainter {
     canvas.drawOval(
         glow,
         Paint()
-          ..color = const Color(0xFFB91C46).withAlpha((70 * grow).round())
+          ..color = primary.withAlpha((70 * grow).round())
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 36));
     canvas.drawOval(
         glow.deflate(size.shortestSide * 0.1),
         Paint()
-          ..color = const Color(0xFFF5B942).withAlpha((30 * grow).round())
+          ..color = accent.withAlpha((30 * grow).round())
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 44));
     final ringT = Curves.easeOut.transform((t / 0.75).clamp(0.0, 1.0));
     final ring = Rect.fromCenter(
@@ -308,18 +310,20 @@ class _GlowPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = const Color(0xFFF5B942)
+          ..color = accent
               .withAlpha((130 * (1 - ringT)).round().clamp(0, 255)));
   }
 
   @override
-  bool shouldRepaint(_GlowPainter old) => old.t != t;
+  bool shouldRepaint(_GlowPainter old) =>
+      old.t != t || old.primary != primary || old.accent != accent;
 }
 
 /// A few small embers that float up from behind the logo and fade out.
 class _EmberPainter extends CustomPainter {
-  const _EmberPainter(this.t);
+  const _EmberPainter(this.t, this.accent, this.primary);
   final double t;
+  final Color accent, primary;
 
   static const _xs = [
     -0.9, -0.55, -0.3, -0.1, 0.12, 0.3, 0.52, 0.8, -0.7, 0.0, 0.65, -0.2
@@ -337,8 +341,9 @@ class _EmberPainter extends CustomPainter {
       final x = cx + _xs[i] * spread + math.sin(local * math.pi * 2 + i) * 8;
       final y = cy + 50 - local * 170;
       final alpha = (math.sin(local * math.pi) * 200).round().clamp(0, 255);
-      final color =
-          i.isEven ? const Color(0xFFF5B942) : const Color(0xFFE0476D);
+      final color = i.isEven
+          ? accent
+          : (Color.lerp(primary, Colors.white, 0.25) ?? primary);
       canvas.drawCircle(
           Offset(x, y),
           1.5 + (i % 3) * 0.7,
@@ -349,12 +354,36 @@ class _EmberPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_EmberPainter old) => old.t != t;
+  bool shouldRepaint(_EmberPainter old) =>
+      old.t != t || old.accent != accent || old.primary != primary;
 }
 
-class PrivilegeApp extends StatelessWidget {
+class PrivilegeApp extends StatefulWidget {
   const PrivilegeApp({super.key, this.loginBuilder, this.homeBuilder});
   final WidgetBuilder? loginBuilder, homeBuilder;
+
+  @override
+  State<PrivilegeApp> createState() => _PrivilegeAppState();
+}
+
+class _PrivilegeAppState extends State<PrivilegeApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // The phone switched between light and dark: follow it in "System" mode.
+  @override
+  void didChangePlatformBrightness() => themeSettings.syncPlatformBrightness(
+      WidgetsBinding.instance.platformDispatcher.platformBrightness);
 
   @override
   Widget build(BuildContext context) {
@@ -366,7 +395,13 @@ class PrivilegeApp extends StatelessWidget {
                 initialRoute: '/',
                 title: 'Privilege',
                 debugShowCheckedModeBanner: false,
-                theme: buildTheme(themeSettings.selected),
+                theme: buildTheme(
+                    themeSettings.selected, themeSettings.brightness),
+                builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: systemOverlayFor(themeSettings.brightness).copyWith(
+                      systemNavigationBarColor: themeSettings.palette.background),
+                  child: child ?? const SizedBox.shrink(),
+                ),
                 locale: languageSettings.selected,
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: const [Locale('en'), Locale('ar')],
@@ -415,8 +450,8 @@ class PrivilegeApp extends StatelessWidget {
                 home: ThemeAwareBuilder(
                   builder: () => _AppStartup(
                     state: appState,
-                    loginBuilder: loginBuilder,
-                    homeBuilder: homeBuilder,
+                    loginBuilder: widget.loginBuilder,
+                    homeBuilder: widget.homeBuilder,
                   ),
                 ),
               )),

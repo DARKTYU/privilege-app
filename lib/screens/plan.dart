@@ -556,7 +556,10 @@ class _PlanScreenState extends State<PlanScreen> with WidgetsBindingObserver {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: selected == date ? kGold : kLine),
         ),
-        child: Column(children: [
+        child: DefaultTextStyle.merge(
+          style: TextStyle(
+              color: selected == date ? kOnMaroon : kCream),
+          child: Column(children: [
           FittedBox(child: Text(label)),
           Text(date.day.toString()),
           SizedBox(
@@ -583,7 +586,7 @@ class _PlanScreenState extends State<PlanScreen> with WidgetsBindingObserver {
                               key: ValueKey('rest-$key'),
                               width: 10,
                               height: 2,
-                              color: kGold)
+                              color: selected == date ? kAccentOnMaroon : kGold)
                           : Container(
                               key: ValueKey(
                                   '${complete ? 'completed' : 'planned'}-$key'),
@@ -591,10 +594,17 @@ class _PlanScreenState extends State<PlanScreen> with WidgetsBindingObserver {
                               height: 8,
                               decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: kGold),
-                                  color:
-                                      complete ? kGold : Colors.transparent)))),
-        ]),
+                                  border: Border.all(
+                                      color: selected == date
+                                          ? kAccentOnMaroon
+                                          : kGold),
+                                  color: complete
+                                      ? (selected == date
+                                          ? kAccentOnMaroon
+                                          : kGold)
+                                      : Colors.transparent)))),
+          ]),
+        ),
       ),
     );
   }

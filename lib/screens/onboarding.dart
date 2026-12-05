@@ -373,7 +373,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                               : kMuted)),
                                 ),
                                 if (_goal == g)
-                                  Icon(Icons.circle, size: 10, color: kGold),
+                                  Icon(Icons.circle, size: 10, color: kAccentOnMaroon),
                               ]),
                             ),
                           ),

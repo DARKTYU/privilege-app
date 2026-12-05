@@ -3956,6 +3956,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseTheme => 'اختر ألوان التطبيق';
 
   @override
+  String get appearanceMode => 'الوضع: فاتح أو داكن';
+
+  @override
+  String get appearanceModeSystem => 'النظام';
+
+  @override
+  String get appearanceModeLight => 'فاتح';
+
+  @override
+  String get appearanceModeDark => 'داكن';
+
+  @override
+  String get appearanceModeSystemHint => 'يتبع إعداد هاتفك (فاتح أو داكن).';
+
+  @override
+  String get appearanceModeLightHint => 'يستخدم المظهر الفاتح دائماً.';
+
+  @override
+  String get appearanceModeDarkHint => 'يستخدم المظهر الداكن دائماً.';
+
+  @override
   String get savedDevice => 'يُحفظ اختيارك على هذا الجهاز.';
 
   @override

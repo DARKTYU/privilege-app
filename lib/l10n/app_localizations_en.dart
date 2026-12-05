@@ -3742,6 +3742,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseTheme => 'Choose a color theme';
 
   @override
+  String get appearanceMode => 'Light or dark';
+
+  @override
+  String get appearanceModeSystem => 'System';
+
+  @override
+  String get appearanceModeLight => 'Light';
+
+  @override
+  String get appearanceModeDark => 'Dark';
+
+  @override
+  String get appearanceModeSystemHint =>
+      'Follows your phone\'s light or dark setting.';
+
+  @override
+  String get appearanceModeLightHint => 'Always uses the light look.';
+
+  @override
+  String get appearanceModeDarkHint => 'Always uses the dark look.';
+
+  @override
   String get savedDevice => 'Your selection is saved on this device.';
 
   @override

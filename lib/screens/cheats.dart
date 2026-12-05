@@ -335,7 +335,10 @@ class _CheatsScreenState extends State<CheatsScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(d.toString(),
-                          maxLines: 1, style: const TextStyle(fontSize: 13)),
+                          maxLines: 1,
+                          style: TextStyle(
+                              fontSize: 13,
+                              color: selected?.day == d ? kOnMaroon : kCream)),
                       if (available &&
                           meals.any((m) =>
                               m.date ==
@@ -344,7 +347,9 @@ class _CheatsScreenState extends State<CheatsScreen> {
                         Icon(Icons.circle,
                             key: ValueKey('craving-marker-$d'),
                             size: 6,
-                            color: kGold),
+                            color: selected?.day == d
+                                ? kAccentOnMaroon
+                                : kGold),
                     ]),
               ),
             ),

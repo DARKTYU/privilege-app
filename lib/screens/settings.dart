@@ -103,7 +103,80 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  String _appearanceModeLabel(AppearanceMode mode) {
+    final l = strings(context);
+    switch (mode) {
+      case AppearanceMode.system:
+        return l.appearanceModeSystem;
+      case AppearanceMode.light:
+        return l.appearanceModeLight;
+      case AppearanceMode.dark:
+        return l.appearanceModeDark;
+    }
+  }
+
+  String _appearanceModeHint(AppearanceMode mode) {
+    final l = strings(context);
+    switch (mode) {
+      case AppearanceMode.system:
+        return l.appearanceModeSystemHint;
+      case AppearanceMode.light:
+        return l.appearanceModeLightHint;
+      case AppearanceMode.dark:
+        return l.appearanceModeDarkHint;
+    }
+  }
+
+  IconData _appearanceModeIcon(AppearanceMode mode) {
+    switch (mode) {
+      case AppearanceMode.system:
+        return Icons.brightness_auto_rounded;
+      case AppearanceMode.light:
+        return Icons.light_mode_rounded;
+      case AppearanceMode.dark:
+        return Icons.dark_mode_rounded;
+    }
+  }
+
+  Future<void> _selectAppearanceMode(AppearanceMode mode) async {
+    try {
+      await themeSettings.selectMode(mode);
+    } on Exception catch (error) {
+      if (mounted) {
+        toast(context, friendlyError(error, localizations: strings(context)));
+      }
+    }
+  }
+
+  Widget _appearanceModePicker() => SegmentedButton<AppearanceMode>(
+        key: const ValueKey('appearance-mode'),
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(
+          backgroundColor: kCard2,
+          foregroundColor: kCream,
+          selectedBackgroundColor: kMaroon,
+          selectedForegroundColor: kOnMaroon,
+          side: BorderSide(color: kLine),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+        ),
+        segments: [
+          for (final mode in AppearanceMode.values)
+            ButtonSegment<AppearanceMode>(
+              value: mode,
+              icon: Icon(_appearanceModeIcon(mode), size: 18),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(_appearanceModeLabel(mode),
+                    key: ValueKey('appearance-${mode.id}')),
+              ),
+            ),
+        ],
+        selected: {themeSettings.mode},
+        onSelectionChanged: (choice) => _selectAppearanceMode(choice.first),
+      );
+
   Widget _themeChoice(AppThemePreset preset) {
+    final colors = preset.palette(themeSettings.brightness);
     final selected = themeSettings.selected == preset;
     return Semantics(
       button: true,
@@ -127,17 +200,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [preset.surface, preset.elevatedSurface],
+              colors: [colors.surface, colors.elevatedSurface],
             ),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected ? preset.secondary : kLine,
+              color: selected ? colors.secondary : kLine,
               width: selected ? 2 : 1,
             ),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: preset.secondary.withAlpha(30),
+                      color: colors.secondary.withAlpha(30),
                       blurRadius: 16,
                       spreadRadius: 1,
                     ),
@@ -149,11 +222,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: preset.primary,
+                color: colors.primary,
                 shape: BoxShape.circle,
-                border: Border.all(color: preset.secondary, width: 3),
+                border: Border.all(color: colors.secondary, width: 3),
               ),
-              child: Icon(Icons.bolt_rounded, color: preset.secondary),
+              child: Icon(Icons.bolt_rounded, color: colors.secondary),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -163,23 +236,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       _themeName(preset),
                       style: TextStyle(
-                        color: preset.text,
+                        color: colors.text,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(_themeDescription(preset),
                         style:
-                            TextStyle(color: preset.mutedText, fontSize: 11)),
+                            TextStyle(color: colors.mutedText, fontSize: 11)),
                     const SizedBox(height: 8),
                     SizedBox(
                       width: 76,
                       height: 5,
                       child: Row(children: [
                         for (final color in [
-                          preset.primary,
-                          preset.secondary,
-                          preset.coolAccent,
+                          colors.primary,
+                          colors.secondary,
+                          colors.coolAccent,
                         ])
                           Expanded(
                             child: Container(
@@ -196,7 +269,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             Icon(
               selected ? Icons.check_circle : Icons.circle_outlined,
-              color: selected ? preset.secondary : kMuted,
+              color: selected ? colors.secondary : kMuted,
             ),
           ]),
         ),
@@ -261,7 +334,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: appState,
+        listenable: Listenable.merge([appState, themeSettings]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
@@ -349,6 +422,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      strings(context).appearanceMode,
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 10),
+                    _appearanceModePicker(),
+                    const SizedBox(height: 8),
+                    Text(
+                      _appearanceModeHint(themeSettings.mode),
+                      style: TextStyle(color: kMuted, fontSize: 11),
+                    ),
+                    const SizedBox(height: 18),
                     Text(
                       strings(context).chooseTheme,
                       style:

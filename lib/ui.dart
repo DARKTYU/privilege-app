@@ -4,21 +4,27 @@ import 'package:flutter/services.dart';
 import 'theme_settings.dart';
 import 'l10n_strings.dart';
 
-Color get kBg => themeSettings.selected.background;
-Color get kCard => themeSettings.selected.surface;
-Color get kCard2 => themeSettings.selected.elevatedSurface;
-Color get kLine => themeSettings.selected.outline;
-Color get kMaroon => themeSettings.selected.primary;
-Color get kGold => themeSettings.selected.secondary;
-Color get kCream => themeSettings.selected.text;
-Color get kMuted => themeSettings.selected.mutedText;
-Color get kGreen => themeSettings.selected.success;
-Color get kRed => themeSettings.selected.error;
-Color get kSmallTextAccent => themeSettings.selected.smallTextAccent;
-Color get kBlue => themeSettings.selected.info;
-Color get kOrange => themeSettings.selected.warmAccent;
-Color get kCyan => themeSettings.selected.coolAccent;
-Color get kPurple => themeSettings.selected.violetAccent;
+Color get kBg => themeSettings.palette.background;
+Color get kCard => themeSettings.palette.surface;
+Color get kCard2 => themeSettings.palette.elevatedSurface;
+Color get kLine => themeSettings.palette.outline;
+Color get kMaroon => themeSettings.palette.primary;
+Color get kGold => themeSettings.palette.secondary;
+Color get kCream => themeSettings.palette.text;
+Color get kMuted => themeSettings.palette.mutedText;
+Color get kGreen => themeSettings.palette.success;
+Color get kRed => themeSettings.palette.error;
+Color get kSmallTextAccent => themeSettings.palette.smallTextAccent;
+Color get kBlue => themeSettings.palette.info;
+Color get kOrange => themeSettings.palette.warmAccent;
+Color get kCyan => themeSettings.palette.coolAccent;
+Color get kPurple => themeSettings.palette.violetAccent;
+/// Text/icons that sit on top of a [kMaroon] fill.
+Color get kOnMaroon => themeSettings.palette.onPrimary;
+/// Small accent marks on top of a [kMaroon] fill (gold in dark mode).
+Color get kAccentOnMaroon => themeSettings.brightness == Brightness.light
+    ? themeSettings.palette.onPrimary
+    : themeSettings.palette.secondary;
 
 enum CaloriesResultKind { food, workout }
 
@@ -34,20 +40,34 @@ void notifyCaloriesLog(CaloriesResultKind kind, int calories) {
   caloriesLogEvents.value = CaloriesLogResult(kind, calories);
 }
 
-ThemeData buildTheme([AppThemePreset preset = AppThemePreset.privilege]) {
-  const brightness = Brightness.dark;
-  final textColor = preset.text;
-  final mutedColor = preset.mutedText;
-  final outlineColor = preset.outline;
+/// Status bar and navigation bar icons that stay readable in each mode.
+SystemUiOverlayStyle systemOverlayFor(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    systemNavigationBarIconBrightness:
+        dark ? Brightness.light : Brightness.dark,
+  );
+}
+
+ThemeData buildTheme(
+    [AppThemePreset preset = AppThemePreset.privilege,
+    Brightness brightness = Brightness.dark]) {
+  final colors = preset.palette(brightness);
+  final textColor = colors.text;
+  final mutedColor = colors.mutedText;
+  final outlineColor = colors.outline;
   final scheme = ColorScheme(
     brightness: brightness,
-    primary: preset.primary,
-    onPrimary: Colors.white,
-    secondary: preset.secondary,
-    onSecondary: Colors.black,
-    error: preset.error,
+    primary: colors.primary,
+    onPrimary: colors.onPrimary,
+    secondary: colors.secondary,
+    onSecondary: colors.onSecondary,
+    error: colors.error,
     onError: Colors.white,
-    surface: preset.surface,
+    surface: colors.surface,
     onSurface: textColor,
     outline: outlineColor,
   );
@@ -59,7 +79,7 @@ ThemeData buildTheme([AppThemePreset preset = AppThemePreset.privilege]) {
     useMaterial3: true,
     brightness: brightness,
     fontFamily: 'Roboto',
-    scaffoldBackgroundColor: preset.background,
+    scaffoldBackgroundColor: colors.background,
     colorScheme: scheme,
     textTheme: TextTheme(
       headlineSmall: TextStyle(
@@ -104,11 +124,12 @@ ThemeData buildTheme([AppThemePreset preset = AppThemePreset.privilege]) {
       ),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: preset.background,
+      backgroundColor: colors.background,
       foregroundColor: textColor,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
+      systemOverlayStyle: systemOverlayFor(brightness),
       titleTextStyle: TextStyle(
         color: textColor,
         fontSize: 20,
@@ -134,7 +155,7 @@ ThemeData buildTheme([AppThemePreset preset = AppThemePreset.privilege]) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: preset.surface,
+      fillColor: colors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       hintStyle: TextStyle(color: mutedColor),
       enabledBorder: OutlineInputBorder(
@@ -143,19 +164,19 @@ ThemeData buildTheme([AppThemePreset preset = AppThemePreset.privilege]) {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: preset.primary, width: 2),
+        borderSide: BorderSide(color: colors.primary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: preset.error),
+        borderSide: BorderSide(color: colors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: preset.error, width: 2),
+        borderSide: BorderSide(color: colors.error, width: 2),
       ),
     ),
     cardTheme: CardThemeData(
-      color: preset.surface,
+      color: colors.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
@@ -202,13 +223,28 @@ String fmt(num n) {
 }
 
 /// The Privilege logo (burger dumbbell).
+///
+/// The logo has white letters and a see-through outline that shows the dark
+/// background. Dark mode uses it exactly as it always was. Light mode uses
+/// `logo_light.png`: the same artwork with dark letters and a solid dark
+/// outline, so it looks the same on a light screen.
 class PrivilegeLogo extends StatelessWidget {
   const PrivilegeLogo({super.key, this.width = 220});
   final double width;
 
+  static const darkAsset = 'assets/images/logo.png';
+  static const lightAsset = 'assets/images/logo_light.png';
+
+  /// The logo file that matches the current light or dark look.
+  static String get currentAsset =>
+      themeSettings.brightness == Brightness.dark ? darkAsset : lightAsset;
+
   @override
-  Widget build(BuildContext context) =>
-      Image.asset('assets/images/logo.png', width: width, fit: BoxFit.contain);
+  Widget build(BuildContext context) => Image.asset(
+        currentAsset,
+        width: width,
+        fit: BoxFit.contain,
+      );
 }
 
 class Panel extends StatelessWidget {
@@ -423,7 +459,7 @@ Widget appChip(String label, bool on, VoidCallback onTap) => ChoiceChip(
       backgroundColor: kCard2,
       showCheckmark: false,
       side: BorderSide.none,
-      labelStyle: TextStyle(color: on ? kCream : kMuted, fontSize: 12),
+      labelStyle: TextStyle(color: on ? kOnMaroon : kMuted, fontSize: 12),
     );
 
 Widget roundIcon(IconData icon, VoidCallback onTap,

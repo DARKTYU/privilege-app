@@ -313,7 +313,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   radius: 12,
                                   backgroundColor: kMaroon,
                                   child: Icon(Icons.photo_camera,
-                                      size: 13, color: kCream),
+                                      size: 13, color: kOnMaroon),
                                 ),
                               ),
                             ]),

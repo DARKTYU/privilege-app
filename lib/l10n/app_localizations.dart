@@ -5852,6 +5852,48 @@ abstract class AppLocalizations {
   /// **'Choose a color theme'**
   String get chooseTheme;
 
+  /// No description provided for @appearanceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get appearanceMode;
+
+  /// No description provided for @appearanceModeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get appearanceModeSystem;
+
+  /// No description provided for @appearanceModeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceModeLight;
+
+  /// No description provided for @appearanceModeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceModeDark;
+
+  /// No description provided for @appearanceModeSystemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows your phone\'s light or dark setting.'**
+  String get appearanceModeSystemHint;
+
+  /// No description provided for @appearanceModeLightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Always uses the light look.'**
+  String get appearanceModeLightHint;
+
+  /// No description provided for @appearanceModeDarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Always uses the dark look.'**
+  String get appearanceModeDarkHint;
+
   /// No description provided for @savedDevice.
   ///
   /// In en, this message translates to:

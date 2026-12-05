@@ -68,5 +68,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/logo.png
+    - assets/images/logo_light.png
     - assets/images/recipes/
     - assets/data/foods.json
